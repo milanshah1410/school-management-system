@@ -24,13 +24,16 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
-            LoginHistory::create([
-                'user_id' => $user?->id,
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'is_success' => false,
-                'login_at' => now(),
-            ]);
+            // Only record failed login when user exists (user_id is NOT NULL)
+            if ($user) {
+                LoginHistory::create([
+                    'user_id'    => $user->id,
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                    'is_success' => false,
+                    'login_at'   => now(),
+                ]);
+            }
 
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],

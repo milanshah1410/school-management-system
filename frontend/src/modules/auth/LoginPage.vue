@@ -81,6 +81,9 @@ const demoCredentials = [
   { role: 'Super Admin', email: 'superadmin@school.com' },
   { role: 'Admin', email: 'admin@school.com' },
   { role: 'Principal', email: 'principal@school.com' },
+  { role: 'Teacher', email: 'teacher@school.com' },
+  { role: 'Student', email: 'student@school.com' },
+  { role: 'Parent', email: 'parent@school.com' },
 ]
 
 function fillCredentials(cred: { role: string; email: string }) {
@@ -89,12 +92,20 @@ function fillCredentials(cred: { role: string; email: string }) {
   error.value = ''
 }
 
+function portalForRoles(roles: string[]): string {
+  if (roles.includes('teacher') || roles.includes('class_teacher')) return '/teacher-portal/dashboard'
+  if (roles.includes('student')) return '/student-portal/dashboard'
+  if (roles.includes('parent')) return '/parent-portal/dashboard'
+  return '/dashboard'
+}
+
 async function handleLogin() {
   error.value = ''
   loading.value = true
   try {
     await authStore.login(form.value.email, form.value.password)
-    await router.push('/dashboard')
+    const roles: string[] = authStore.userRoles
+    await router.push(portalForRoles(roles))
   } catch (e: any) {
     error.value = e?.response?.data?.message ?? 'Invalid email or password'
   } finally {

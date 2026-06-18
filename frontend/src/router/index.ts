@@ -195,7 +195,14 @@ const router = createRouter({
           path: 'audit-logs',
           name: 'AuditLogs',
           component: () => import('@/modules/audit-logs/AuditLogsPage.vue'),
-          meta: { title: 'Audit Logs', permission: 'audit_logs.view' },
+          meta: { title: 'Audit Logs', permission: 'activity_logs.view' },
+        },
+        // Staff
+        {
+          path: 'staff',
+          name: 'Staff',
+          component: () => import('@/modules/staff/StaffPage.vue'),
+          meta: { title: 'Staff', permission: 'staff.view' },
         },
         // Parents
         {
@@ -241,6 +248,57 @@ const router = createRouter({
         },
       ],
     },
+    // Teacher Portal
+    {
+      path: '/teacher-portal',
+      component: () => import('@/layouts/TeacherLayout.vue'),
+      meta: { requiresAuth: true },
+      children: [
+        { path: '', redirect: '/teacher-portal/dashboard' },
+        { path: 'dashboard', name: 'TeacherDashboard', component: () => import('@/modules/teacher-portal/TeacherDashboard.vue'), meta: { title: 'Dashboard' } },
+        { path: 'students', name: 'TeacherStudents', component: () => import('@/modules/teacher-portal/TeacherStudents.vue'), meta: { title: 'My Students' } },
+        { path: 'timetable', name: 'TeacherTimetable', component: () => import('@/modules/teacher-portal/TeacherTimetable.vue'), meta: { title: 'My Timetable' } },
+        { path: 'attendance', name: 'TeacherAttendance', component: () => import('@/modules/teacher-portal/TeacherAttendance.vue'), meta: { title: 'Mark Attendance' } },
+        { path: 'homework', name: 'TeacherHomework', component: () => import('@/modules/teacher-portal/TeacherHomework.vue'), meta: { title: 'Homework' } },
+        { path: 'marks', name: 'TeacherMarks', component: () => import('@/modules/teacher-portal/TeacherMarks.vue'), meta: { title: 'Exam Marks' } },
+        { path: 'leave', name: 'TeacherLeave', component: () => import('@/modules/teacher-portal/TeacherLeave.vue'), meta: { title: 'Leave' } },
+      ],
+    },
+
+    // Student Portal
+    {
+      path: '/student-portal',
+      component: () => import('@/layouts/StudentLayout.vue'),
+      meta: { requiresAuth: true },
+      children: [
+        { path: '', redirect: '/student-portal/dashboard' },
+        { path: 'dashboard', name: 'StudentDashboard', component: () => import('@/modules/student-portal/StudentDashboard.vue'), meta: { title: 'Dashboard' } },
+        { path: 'attendance', name: 'StudentAttendance', component: () => import('@/modules/student-portal/StudentAttendance.vue'), meta: { title: 'My Attendance' } },
+        { path: 'timetable', name: 'StudentTimetable', component: () => import('@/modules/student-portal/StudentTimetable.vue'), meta: { title: 'Timetable' } },
+        { path: 'homework', name: 'StudentHomework', component: () => import('@/modules/student-portal/StudentHomework.vue'), meta: { title: 'Homework' } },
+        { path: 'results', name: 'StudentResults', component: () => import('@/modules/student-portal/StudentResults.vue'), meta: { title: 'Results' } },
+        { path: 'fees', name: 'StudentFees', component: () => import('@/modules/student-portal/StudentFees.vue'), meta: { title: 'My Fees' } },
+        { path: 'notices', name: 'StudentNotices', component: () => import('@/modules/student-portal/StudentNotices.vue'), meta: { title: 'Notices' } },
+      ],
+    },
+
+    // Parent Portal
+    {
+      path: '/parent-portal',
+      component: () => import('@/layouts/ParentLayout.vue'),
+      meta: { requiresAuth: true },
+      children: [
+        { path: '', redirect: '/parent-portal/dashboard' },
+        { path: 'dashboard', name: 'ParentDashboard', component: () => import('@/modules/parent-portal/ParentDashboard.vue'), meta: { title: 'Dashboard' } },
+        { path: 'children', name: 'ParentChildren', component: () => import('@/modules/parent-portal/ParentChildren.vue'), meta: { title: 'My Children' } },
+        { path: 'attendance', name: 'ParentAttendance', component: () => import('@/modules/parent-portal/ParentChildData.vue'), meta: { title: 'Attendance' }, props: { type: 'attendance' } },
+        { path: 'results', name: 'ParentResults', component: () => import('@/modules/parent-portal/ParentChildData.vue'), meta: { title: 'Results' }, props: { type: 'results' } },
+        { path: 'fees', name: 'ParentFees', component: () => import('@/modules/parent-portal/ParentChildData.vue'), meta: { title: 'Fees' }, props: { type: 'fees' } },
+        { path: 'homework', name: 'ParentHomework', component: () => import('@/modules/parent-portal/ParentChildData.vue'), meta: { title: 'Homework' }, props: { type: 'homework' } },
+        { path: 'notices', name: 'ParentNotices', component: () => import('@/modules/student-portal/StudentNotices.vue'), meta: { title: 'Notices' } },
+      ],
+    },
+
     {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
@@ -249,26 +307,50 @@ const router = createRouter({
   ],
 })
 
+function portalForRole(roles: string[]): string {
+  if (roles.includes('teacher') || roles.includes('class_teacher')) return '/teacher-portal/dashboard'
+  if (roles.includes('student')) return '/student-portal/dashboard'
+  if (roles.includes('parent')) return '/parent-portal/dashboard'
+  return '/dashboard'
+}
+
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
 
   if (to.meta.public) {
     if (authStore.isAuthenticated) {
-      return next('/dashboard')
+      const dest = portalForRole(authStore.userRoles)
+      return next(dest)
     }
     return next()
   }
 
+  if (to.meta.requiresAuth && !authStore.token) {
+    return next('/login')
+  }
+
+  // Always fetch fresh user data when token exists but user is not yet loaded
+  // (covers page refresh and first load after login)
+  if (authStore.token && !authStore.user) {
+    await authStore.fetchUser()
+  }
+
+  // Re-check auth after potential fetch
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     return next('/login')
   }
 
-  if (!authStore.user && authStore.token) {
-    await authStore.fetchUser()
-  }
-
   if (to.meta.permission && !authStore.hasPermission(to.meta.permission as string)) {
-    return next('/dashboard')
+    // Permission missing from cached state — refresh user once to pick up any
+    // server-side permission changes (e.g. newly seeded roles) before blocking.
+    if (authStore.token) {
+      await authStore.fetchUser()
+      if (!authStore.hasPermission(to.meta.permission as string)) {
+        return next('/dashboard')
+      }
+    } else {
+      return next('/dashboard')
+    }
   }
 
   document.title = `${to.meta.title ? to.meta.title + ' — ' : ''}School Management System`

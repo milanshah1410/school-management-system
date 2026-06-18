@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -15,7 +16,13 @@ class RbacController extends Controller
 
     public function roles(): JsonResponse
     {
-        $roles = Role::withCount('users')->with('permissions:id,name')->get();
+        $pivotTable = config('permission.table_names.model_has_roles', 'model_has_roles');
+
+        $roles = Role::with('permissions:id,name')->get()->map(function ($role) use ($pivotTable) {
+            $role->users_count = DB::table($pivotTable)->where('role_id', $role->id)->count();
+            return $role;
+        });
+
         return $this->success($roles);
     }
 

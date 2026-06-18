@@ -1,0 +1,204 @@
+School Management System — Super Admin Role: Complete Test Report
+Here is the full test results for all modules accessible to the Super Admin role:
+
+✅ Login & Authentication
+
+Login page loads correctly with demo credentials listed
+Super Admin login with superadmin@school.com / password succeeded
+Role label "Super Admin" displayed in header
+Dark Mode Toggle ✅ Works — switches between light/dark themes
+
+
+🟡 Dashboard (/dashboard)
+FeatureStatusNotesPage loads✅Welcome message shows "Welcome back, Super Admin"Stat cards❌ BUGCards stuck in skeleton/loading state permanentlyRecent Notices✅Shows "No notices yet" correctlyUpcoming Events✅Shows "No upcoming events" correctly
+Root Cause (from console): TypeError: raw.reduce is not a function in DashboardPage.vue:35 — a computed property tries to call .reduce() on a non-array value returned from the API.
+
+✅ ACADEMIC Section
+Academic Years (/academic-years)
+
+✅ Lists existing years: 2024-2025 (Current), 2023-2024
+✅ Create — Successfully created new year "2025-2026" with date pickers
+✅ Edit button present per row
+✅ Delete button present per row
+✅ "Set Current" toggle for non-current years
+
+Classes (/classes)
+
+✅ Lists Class 6–10, each with sections A & B
+✅ Add Class dialog opens with Name, Numeric Name, Capacity, Order, Active checkbox
+✅ Edit / Delete actions per class
+
+Subjects (/subjects)
+
+✅ Lists 6 subjects: Computer Science (COMP, both), English (ENG, theory), Hindi, Mathematics, Science (SCI, both), Social Studies (SST)
+✅ Shows Code, Type (theory/both), Pass Marks (35), Full Marks (100), Status
+✅ Add Subject, Edit, Delete available
+
+
+✅ PEOPLE Section
+Students (/students)
+
+✅ 61 active students listed (Demo Student, Saloni Ghosh, Jyoti Bajaj, Mansi Bansal, etc.)
+✅ Search by name/admission no/email
+✅ Filter by class and status (Active/Inactive/Transferred/Graduated)
+✅ Export CSV button present
+✅ Promote (0) button present
+✅ Student Detail View — Shows email, phone, class, gender, DOB, blood group, tabs for Attendance/Fees/Exam Results
+✅ Add Student, Edit, Delete actions
+
+Teachers (/teachers)
+
+✅ Lists 11 teachers (Demo Teacher, Anita Gupta, Kavita Rao, Suresh Nair, etc.)
+✅ Shows Employee Code, Designation, Department, Status
+✅ Search by name/employee code/email, filter by status
+✅ Add Teacher, Edit, Delete actions
+
+Staff (/staff)
+
+✅ Staff Management page loads — 0 total staff (no data seeded)
+✅ Stats: Total Staff, Active, Departments
+✅ Add Staff, search, filter by department/status
+
+Parents (/parents)
+
+✅ 61 total parents, 61 with children, 0 without children
+✅ Add Parent, search by name/email
+
+
+✅ LEARNING Section
+Attendance (/attendance)
+
+✅ Students / Staff tabs
+✅ Date picker (defaults to today: 18-06-2026)
+✅ Select Class dropdown, All Sections filter
+✅ "Select a class and date to mark attendance" instruction prompt
+
+Timetable (/timetable)
+
+✅ Select Class, Section (optional) dropdowns
+✅ Manage Periods button in header
+✅ "Select a class to view and edit the timetable" instruction
+
+Examinations (/examinations)
+
+✅ Lists 3 exams: Unit Test 1 (completed), Half Yearly Exam (completed), Annual Examination (scheduled)
+✅ Exams and Exam Types tabs
+✅ Shows Type, Academic Year, Start/End Dates, Status badges
+
+Homework (/homework)
+
+✅ Stats: 0 Total Assigned, 0 Active, 0 Submitted Today, 0 Overdue
+✅ Assign Homework button
+
+
+✅ FINANCE Section
+Fees (/fees)
+
+✅ Collections and Categories tabs
+✅ Students listed with Fee Type, Amount, Paid (₹), Balance (₹), Status (pending/partial)
+✅ Pay button per student
+✅ Search by student name/admission no, filter by status
+
+Payroll (/payroll)
+
+✅ ₹0 This Month Total, ₹0 Paid, 0 Pending Approval, 11 Total Employees
+✅ Salary Structures and Generate Payroll buttons
+
+Accounting (/accounting)
+
+✅ ₹0 Total Income, ₹0 Total Expense, ₹0 Net Balance (Surplus)
+✅ Year selector (2026), Monthly Overview chart area
+✅ Income / Expenses tabs with Add Income / Categories buttons
+
+
+✅ OPERATIONS Section
+Transport (/transport)
+
+✅ Routes, Vehicles, Drivers tabs
+✅ Add Route button
+
+Library (/library)
+
+✅ Books, Issues & Returns, Categories tabs
+✅ "No books found" (empty state correct)
+✅ Add Book, search by title/ISBN, filter by category
+
+Hostel (/hostel)
+
+✅ 0 Hostels, 0 Total Rooms, 0 Occupied, 0 Available
+✅ Add Hostel button
+
+Inventory (/inventory)
+
+✅ 0 Products, 0 Low Stock, 0 Vendors, 0 Pending Orders
+✅ Add Product button
+
+Leave Management (/leave)
+
+✅ Applications and Leave Types tabs
+✅ Search by name, Status filter (Pending/Approved/etc.)
+
+
+✅ COMMUNICATIONS Section
+Notices (/notices)
+
+✅ Shows pinned notices: "Annual Sports Day Registration" (students + parents), "Parent-Teacher Meeting Scheduled" (parents)
+✅ Add Notice dialog — Title, Content, Target Audience (Students/Teachers/Parents/Staff multi-select), Publish Date, Expiry Date, Pin checkbox
+✅ Edit and Delete per notice
+
+Events & Calendar (/events)
+
+✅ Events and Holidays tabs
+✅ Add Event button
+
+Notification Center (/notification-center)
+
+✅ All / Unread filter tabs
+✅ "No notifications" shown correctly
+
+Messaging (/communication)
+
+❌ BUG — Route exists but redirects to Dashboard (not implemented/route guard issue)
+
+
+✅ DOCUMENTS Section
+Certificates (/certificates)
+
+✅ 0 Total Issued, 0 This Month, 0 Bonafide, 0 Leaving
+✅ Issue Certificate button
+
+ID Cards (/id-cards)
+
+❌ BUG — Redirects to Dashboard (not yet implemented)
+
+Documents (/documents)
+
+❌ BUG — Redirects to Dashboard (not yet implemented)
+
+
+✅ REPORTS & SYSTEM Section
+Reports (/reports)
+
+✅ 5 report tabs: Students, Attendance, Fee Collection, Exam Results, Teacher Attendance
+✅ Student Enrollment report: 61 Active, 0 New This Year, 0 Inactive
+✅ By Gender: male 31, female 30
+✅ Generate button per report
+
+Roles & Permissions / RBAC (/rbac)
+
+✅ Roles listed: super_admin (120 permissions), admin (118), principal (41), vice_principal (26), teacher (20), class_teacher
+✅ "Roles & Permissions" and "User Roles" tabs
+✅ Click on any role shows full permission matrix with checkboxes (Dashboard, Academic_years, Classes, Sections, Subjects — all CRUD)
+✅ + New role button
+
+Audit Logs (/audit-logs)
+
+❌ BUG — Redirects to Dashboard (not yet implemented)
+
+Settings (/settings)
+
+✅ School Information form: School Name, Short Name, Phone, Email, Address, City, Country, Website, Registration No.
+
+
+🐛 Summary of Bugs Found
+#ModuleSeverityDescription1DashboardHighStat cards permanently in skeleton state — TypeError: raw.reduce is not a function in DashboardPage.vue:35. API returns non-array for stats.2MessagingMedium/communication route redirects to Dashboard — feature not implemented or route guard blocking access3ID CardsMedium/id-cards route redirects to Dashboard — feature not implemented4DocumentsMedium/documents route redirects to Dashboard — feature not implemented5Audit LogsMedium/audit-logs route redirects to Dashboard — feature not implemented6Date formatsLowAcademic Years show raw ISO timestamps (2024-04-01T00:00:00.000000Z) instead of formatted dates in the table

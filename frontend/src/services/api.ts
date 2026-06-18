@@ -305,6 +305,16 @@ export const auditLogService = {
   getAll: (params?: unknown) => api.get('/audit-logs', { params }),
 }
 
+export const staffService = {
+  getAll: (params?: unknown) => api.get('/staff', { params }),
+  getById: (id: number | string) => api.get(`/staff/${id}`),
+  create: (data: unknown) => api.post('/staff', data),
+  update: (id: number | string, data: unknown) => api.put(`/staff/${id}`, data),
+  delete: (id: number | string) => api.delete(`/staff/${id}`),
+  getStats: () => api.get('/staff/stats'),
+  getDepartments: () => api.get('/staff/departments'),
+}
+
 export const parentService = {
   getAll: (params?: unknown) => api.get('/parents', { params }),
   getById: (id: number | string) => api.get(`/parents/${id}`),

@@ -152,6 +152,7 @@ const navigation = [
     items: [
       { to: '/students', label: 'Students', icon: UserGroupIcon },
       { to: '/teachers', label: 'Teachers', icon: UsersIcon },
+      { to: '/staff', label: 'Staff', icon: UsersIcon },
       { to: '/parents', label: 'Parents', icon: UsersIcon },
     ],
   },

@@ -17,7 +17,7 @@ export const useAppStore = defineStore('app', () => {
   function toggleDarkMode() {
     darkMode.value = !darkMode.value
     localStorage.setItem('darkMode', String(darkMode.value))
-    document.documentElement.classList.toggle('dark', darkMode.value)
+    document.body.classList.toggle('dark', darkMode.value)
   }
 
   function setLoading(val: boolean) {
@@ -25,7 +25,7 @@ export const useAppStore = defineStore('app', () => {
   }
 
   if (darkMode.value) {
-    document.documentElement.classList.add('dark')
+    document.body.classList.add('dark')
   }
 
   return { sidebarOpen, darkMode, loading, sidebarClass, toggleSidebar, toggleDarkMode, setLoading }

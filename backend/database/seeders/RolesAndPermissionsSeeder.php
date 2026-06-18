@@ -100,8 +100,17 @@ class RolesAndPermissionsSeeder extends Seeder
             'roles.view', 'roles.create', 'roles.edit', 'roles.delete',
             'permissions.view', 'permissions.assign',
 
-            // Activity Logs
+            // Activity / Audit Logs
             'activity_logs.view',
+
+            // Communication
+            'communication.view', 'communication.send',
+
+            // Documents
+            'documents.view', 'documents.create', 'documents.delete',
+
+            // ID Cards
+            'id_cards.view',
         ];
 
         foreach ($permissions as $permission) {

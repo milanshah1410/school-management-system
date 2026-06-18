@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AcademicYearController;
+use App\Http\Controllers\Api\V1\TeacherPortalController;
+use App\Http\Controllers\Api\V1\StudentPortalController;
+use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClassController;
@@ -12,6 +15,7 @@ use App\Http\Controllers\Api\V1\CommunicationController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\IDCardController;
 use App\Http\Controllers\Api\V1\ParentController;
+use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\ExaminationController;
 use App\Http\Controllers\Api\V1\FeeController;
@@ -291,8 +295,48 @@ Route::prefix('v1')->group(function () {
         Route::post('/communication/send', [CommunicationController::class, 'send']);
         Route::get('/communication/history', [CommunicationController::class, 'history']);
 
+        // Staff
+        Route::get('/staff/stats', [StaffController::class, 'stats']);
+        Route::get('/staff/departments', [StaffController::class, 'departments']);
+        Route::apiResource('/staff', StaffController::class, ['only' => ['index', 'store', 'show', 'update', 'destroy']]);
+
         // Settings
         Route::get('/settings', [SettingsController::class, 'index']);
         Route::put('/settings', [SettingsController::class, 'update']);
+
+        // Teacher Portal
+        Route::prefix('teacher-portal')->group(function () {
+            Route::get('/dashboard', [TeacherPortalController::class, 'dashboard']);
+            Route::get('/my-classes', [TeacherPortalController::class, 'myClasses']);
+            Route::get('/my-students', [TeacherPortalController::class, 'myStudents']);
+            Route::get('/my-timetable', [TeacherPortalController::class, 'myTimetable']);
+            Route::get('/my-homework', [TeacherPortalController::class, 'myHomework']);
+            Route::get('/today-attendance', [TeacherPortalController::class, 'todayAttendance']);
+            Route::post('/mark-attendance', [TeacherPortalController::class, 'markAttendance']);
+            Route::get('/my-leaves', [TeacherPortalController::class, 'myLeaves']);
+            Route::post('/apply-leave', [TeacherPortalController::class, 'applyLeave']);
+        });
+
+        // Student Portal
+        Route::prefix('student-portal')->group(function () {
+            Route::get('/dashboard', [StudentPortalController::class, 'dashboard']);
+            Route::get('/my-attendance', [StudentPortalController::class, 'myAttendance']);
+            Route::get('/my-timetable', [StudentPortalController::class, 'myTimetable']);
+            Route::get('/my-homework', [StudentPortalController::class, 'myHomework']);
+            Route::get('/my-results', [StudentPortalController::class, 'myResults']);
+            Route::get('/my-fees', [StudentPortalController::class, 'myFees']);
+            Route::get('/my-notices', [StudentPortalController::class, 'myNotices']);
+        });
+
+        // Parent Portal
+        Route::prefix('parent-portal')->group(function () {
+            Route::get('/dashboard', [ParentPortalController::class, 'dashboard']);
+            Route::get('/children', [ParentPortalController::class, 'children']);
+            Route::get('/children/{studentId}/attendance', [ParentPortalController::class, 'childAttendance']);
+            Route::get('/children/{studentId}/results', [ParentPortalController::class, 'childResults']);
+            Route::get('/children/{studentId}/fees', [ParentPortalController::class, 'childFees']);
+            Route::get('/children/{studentId}/homework', [ParentPortalController::class, 'childHomework']);
+            Route::get('/notices', [ParentPortalController::class, 'notices']);
+        });
     });
 });

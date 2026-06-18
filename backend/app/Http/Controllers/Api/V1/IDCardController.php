@@ -47,7 +47,7 @@ class IDCardController extends Controller
 
     public function teachers(Request $request): JsonResponse
     {
-        $teachers = Teacher::with(['user', 'subjects'])
+        $teachers = Teacher::with(['user'])
             ->when($request->search, fn($q, $s) => $q->whereHas('user', fn($uq) => $uq->where('name', 'like', "%$s%")))
             ->where('status', 'active')
             ->paginate($request->input('per_page', 30));
@@ -57,7 +57,7 @@ class IDCardController extends Controller
 
     public function teacherCard(int $id): JsonResponse
     {
-        $teacher = Teacher::with(['user', 'subjects'])->find($id);
+        $teacher = Teacher::with(['user'])->find($id);
         if (! $teacher) return $this->notFound('Teacher not found.');
 
         return $this->success([
@@ -66,11 +66,11 @@ class IDCardController extends Controller
             'name'            => $teacher->user?->name,
             'email'           => $teacher->user?->email,
             'phone'           => $teacher->user?->phone,
-            'designation'     => $teacher->designation,
+            'designation'     => null,
             'qualification'   => $teacher->qualification,
+            'specialization'  => $teacher->specialization,
             'blood_group'     => $teacher->blood_group,
             'joining_date'    => $teacher->joining_date,
-            'subjects'        => $teacher->subjects?->pluck('name'),
             'photo'           => null,
         ]);
     }

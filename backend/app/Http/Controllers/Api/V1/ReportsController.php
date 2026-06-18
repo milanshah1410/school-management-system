@@ -73,16 +73,14 @@ class ReportsController extends Controller
             ->orderBy('month')
             ->get();
 
-        $outstanding = StudentFee::selectRaw('
-                class_id,
-                COUNT(*) as students,
-                SUM(balance_amount) as total_outstanding
-            ')
-            ->where('status', '!=', 'paid')
-            ->where('balance_amount', '>', 0)
-            ->when($request->class_id, fn($q) => $q->where('class_id', $request->class_id))
-            ->groupBy('class_id')
-            ->with('schoolClass:id,name,numeric_name')
+        $outstanding = \Illuminate\Support\Facades\DB::table('student_fees')
+            ->join('students', 'students.id', '=', 'student_fees.student_id')
+            ->join('school_classes', 'school_classes.id', '=', 'students.class_id')
+            ->selectRaw('students.class_id, school_classes.name as class_name, school_classes.numeric_name, COUNT(*) as students, SUM(student_fees.balance_amount) as total_outstanding')
+            ->where('student_fees.status', '!=', 'paid')
+            ->where('student_fees.balance_amount', '>', 0)
+            ->when($request->class_id, fn($q) => $q->where('students.class_id', $request->class_id))
+            ->groupBy('students.class_id', 'school_classes.name', 'school_classes.numeric_name')
             ->get();
 
         $monthlyChart = FeePayment::selectRaw('MONTH(payment_date) as month, SUM(amount) as total')

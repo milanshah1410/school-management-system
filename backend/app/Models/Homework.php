@@ -11,6 +11,8 @@ class Homework extends Model
 {
     use SoftDeletes;
 
+    protected $table = 'homeworks';
+
     protected $fillable = [
         'class_id', 'section_id', 'subject_id', 'teacher_id', 'academic_year_id',
         'title', 'description', 'assigned_date', 'due_date', 'max_marks',

@@ -5,9 +5,13 @@
         <h1 class="page-title">Students</h1>
         <p class="page-subtitle">Manage enrolled students</p>
       </div>
-      <button class="btn btn-primary" @click="openAdd">
-        <PlusIcon width="18" height="18" /> Add Student
-      </button>
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn btn-ghost" @click="exportStudents" title="Export CSV">Export CSV</button>
+        <button class="btn btn-secondary" @click="openPromoteModal" :disabled="!selectedIds.length">Promote ({{ selectedIds.length }})</button>
+        <button class="btn btn-primary" @click="openAdd">
+          <PlusIcon width="18" height="18" /> Add Student
+        </button>
+      </div>
     </div>
 
     <!-- Filters -->
@@ -48,6 +52,7 @@
           <tr v-for="student in students" :key="student.id">
             <td>
               <div class="student-cell">
+                <input type="checkbox" :value="student.id" v-model="selectedIds" style="margin-right:0.5rem;" />
                 <div class="student-avatar">{{ initials(student.user?.name) }}</div>
                 <div>
                   <div class="font-semibold">{{ student.user?.name }}</div>
@@ -85,6 +90,35 @@
         </div>
       </div>
     </div>
+
+    <!-- Promote Modal -->
+    <Teleport to="body">
+      <div class="modal-overlay" v-if="showPromoteModal" @click.self="showPromoteModal = false">
+        <div class="modal" style="max-width:420px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Promote {{ selectedIds.length }} Student(s)</h3>
+            <button class="close-btn" @click="showPromoteModal = false">×</button>
+          </div>
+          <div class="form-grid" style="padding:1rem 1.5rem;">
+            <div class="form-group">
+              <label class="form-label">New Class *</label>
+              <select v-model="promoteForm.new_class_id" class="form-input" required>
+                <option value="">Select Class</option>
+                <option v-for="cls in classes" :key="cls.id" :value="cls.id">{{ cls.name }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Academic Year ID *</label>
+              <input v-model="promoteForm.new_academic_year_id" class="form-input" type="number" placeholder="Academic Year ID" />
+            </div>
+          </div>
+          <div class="modal-footer" style="padding:0 1.5rem 1.5rem;">
+            <button class="btn btn-secondary" @click="showPromoteModal = false">Cancel</button>
+            <button class="btn btn-primary" :disabled="promoting" @click="promoteStudents">{{ promoting ? 'Promoting…' : 'Promote' }}</button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- Add/Edit Modal -->
     <Teleport to="body">
@@ -181,6 +215,11 @@ const editing = ref<any>(null)
 const saving = ref(false)
 const formError = ref('')
 const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+
+const selectedIds = ref<number[]>([])
+const showPromoteModal = ref(false)
+const promoting = ref(false)
+const promoteForm = ref({ new_class_id: '', new_academic_year_id: '' })
 
 const filters = ref({ search: '', class_id: '', status: '', page: 1 })
 
@@ -286,6 +325,48 @@ async function confirmDelete(student: any) {
   if (!confirm(`Delete student ${student.user?.name}? This cannot be undone.`)) return
   await studentService.delete(student.id)
   loadStudents()
+}
+
+function openPromoteModal() {
+  promoteForm.value = { new_class_id: '', new_academic_year_id: '' }
+  showPromoteModal.value = true
+}
+
+async function promoteStudents() {
+  if (!promoteForm.value.new_class_id || !promoteForm.value.new_academic_year_id) {
+    alert('Please select a class and academic year')
+    return
+  }
+  promoting.value = true
+  try {
+    await studentService.promote({
+      student_ids: selectedIds.value,
+      new_class_id: promoteForm.value.new_class_id,
+      new_academic_year_id: promoteForm.value.new_academic_year_id,
+    })
+    showPromoteModal.value = false
+    selectedIds.value = []
+    await loadStudents()
+    alert('Students promoted successfully.')
+  } catch (e: any) {
+    alert(e?.response?.data?.message ?? 'Failed to promote students')
+  } finally {
+    promoting.value = false
+  }
+}
+
+async function exportStudents() {
+  try {
+    const res = await studentService.export({ ...filters.value })
+    const url = URL.createObjectURL(new Blob([res.data as BlobPart], { type: 'text/csv' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'students.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    alert('Export failed')
+  }
 }
 
 onMounted(() => {

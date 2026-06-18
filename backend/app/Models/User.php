@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -72,5 +73,12 @@ class User extends Authenticatable
     public function payrolls(): HasMany
     {
         return $this->hasMany(Payroll::class);
+    }
+
+    public function studentsAsParent(): BelongsToMany
+    {
+        return $this->belongsToMany(Student::class, 'student_parents', 'parent_id', 'student_id')
+            ->withPivot('relation', 'is_primary')
+            ->withTimestamps();
     }
 }

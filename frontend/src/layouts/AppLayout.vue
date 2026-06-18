@@ -58,6 +58,11 @@
             </svg>
           </button>
 
+          <RouterLink to="/notification-center" class="icon-btn notif-btn" title="Notifications">
+            <BellIcon style="width:20px;height:20px;" />
+            <span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+          </RouterLink>
+
           <div class="user-menu" @click="toggleUserMenu" ref="userMenuRef">
             <div class="user-avatar">{{ userInitials }}</div>
             <div class="user-info" v-show="appStore.sidebarOpen">
@@ -89,6 +94,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { RouterView, RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
+import { notificationService } from '@/services/api'
 import {
   HomeIcon, UserGroupIcon, AcademicCapIcon, BookOpenIcon,
   ClipboardDocumentListIcon, CalendarIcon, BanknotesIcon,
@@ -96,7 +102,8 @@ import {
   ChartBarIcon, UsersIcon, TableCellsIcon, SparklesIcon,
   ClipboardDocumentCheckIcon, PencilSquareIcon, BuildingOffice2Icon,
   CurrencyRupeeIcon, CalculatorIcon, PresentationChartBarIcon,
-  DocumentTextIcon, CubeIcon, ShieldCheckIcon, ClockIcon
+  DocumentTextIcon, CubeIcon, ShieldCheckIcon, ClockIcon,
+  IdentificationIcon, ChatBubbleLeftRightIcon, FolderIcon,
 } from '@heroicons/vue/24/outline'
 
 const authStore = useAuthStore()
@@ -104,6 +111,16 @@ const appStore = useAppStore()
 const router = useRouter()
 const userMenuOpen = ref(false)
 const userMenuRef = ref<HTMLElement>()
+const unreadCount = ref(0)
+
+async function fetchUnreadCount() {
+  try {
+    const res = await notificationService.getUnreadCount()
+    unreadCount.value = res.data.data?.count ?? 0
+  } catch {}
+}
+
+let unreadTimer: ReturnType<typeof setInterval> | null = null
 
 const userInitials = computed(() => {
   const name = authStore.user?.name ?? ''
@@ -135,6 +152,7 @@ const navigation = [
     items: [
       { to: '/students', label: 'Students', icon: UserGroupIcon },
       { to: '/teachers', label: 'Teachers', icon: UsersIcon },
+      { to: '/parents', label: 'Parents', icon: UsersIcon },
     ],
   },
   {
@@ -170,12 +188,15 @@ const navigation = [
       { to: '/notices', label: 'Notices', icon: BellIcon },
       { to: '/events', label: 'Events & Calendar', icon: SparklesIcon },
       { to: '/notification-center', label: 'Notifications', icon: BellIcon },
+      { to: '/communication', label: 'Messaging', icon: ChatBubbleLeftRightIcon },
     ],
   },
   {
     label: 'Documents',
     items: [
       { to: '/certificates', label: 'Certificates', icon: DocumentTextIcon },
+      { to: '/id-cards', label: 'ID Cards', icon: IdentificationIcon },
+      { to: '/documents', label: 'Documents', icon: FolderIcon },
     ],
   },
   {
@@ -204,8 +225,15 @@ function handleClickOutside(e: MouseEvent) {
   }
 }
 
-onMounted(() => document.addEventListener('click', handleClickOutside))
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+  fetchUnreadCount()
+  unreadTimer = setInterval(fetchUnreadCount, 60000)
+})
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+  if (unreadTimer) clearInterval(unreadTimer)
+})
 </script>
 
 <style scoped>
@@ -429,6 +457,29 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   flex: 1;
   padding: 1.5rem;
   background: #f8fafc;
+}
+
+.notif-btn {
+  position: relative;
+  text-decoration: none;
+}
+
+.notif-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: #ef4444;
+  color: white;
+  font-size: 0.6rem;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  pointer-events: none;
 }
 
 .page-enter-active,

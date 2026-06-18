@@ -8,6 +8,10 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\AccountingController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\CertificateController;
+use App\Http\Controllers\Api\V1\CommunicationController;
+use App\Http\Controllers\Api\V1\DocumentController;
+use App\Http\Controllers\Api\V1\IDCardController;
+use App\Http\Controllers\Api\V1\ParentController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\ExaminationController;
 use App\Http\Controllers\Api\V1\FeeController;
@@ -44,6 +48,7 @@ Route::prefix('v1')->group(function () {
             Route::put('/profile', [AuthController::class, 'updateProfile']);
             Route::post('/change-password', [AuthController::class, 'changePassword']);
             Route::post('/refresh', [AuthController::class, 'refreshToken']);
+            Route::get('/login-history', [AuthController::class, 'loginHistory']);
         });
 
         // Dashboard
@@ -64,6 +69,8 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('/subjects', SubjectController::class);
 
         // Students
+        Route::get('/students/export', [StudentController::class, 'export']);
+        Route::post('/students/promote', [StudentController::class, 'promote']);
         Route::apiResource('/students', StudentController::class);
 
         // Teachers
@@ -75,6 +82,9 @@ Route::prefix('v1')->group(function () {
             Route::get('/students', [AttendanceController::class, 'getStudentAttendance']);
             Route::get('/students/monthly-report', [AttendanceController::class, 'studentMonthlyReport']);
             Route::post('/teachers', [AttendanceController::class, 'markTeacherAttendance']);
+            Route::post('/staff', [AttendanceController::class, 'markStaffAttendance']);
+            Route::get('/staff', [AttendanceController::class, 'getStaffAttendance']);
+            Route::get('/staff/monthly-report', [AttendanceController::class, 'staffMonthlyReport']);
         });
 
         // Examinations
@@ -136,6 +146,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/transport/drivers', [TransportController::class, 'storeDriver']);
         Route::put('/transport/drivers/{id}', [TransportController::class, 'updateDriver']);
         Route::delete('/transport/drivers/{id}', [TransportController::class, 'destroyDriver']);
+        Route::get('/transport/pickup-points', [TransportController::class, 'pickupPoints']);
+        Route::post('/transport/pickup-points', [TransportController::class, 'storePickupPoint']);
+        Route::put('/transport/pickup-points/{id}', [TransportController::class, 'updatePickupPoint']);
+        Route::delete('/transport/pickup-points/{id}', [TransportController::class, 'destroyPickupPoint']);
+        Route::get('/transport/student-allocations', [TransportController::class, 'studentAllocations']);
+        Route::post('/transport/student-allocations', [TransportController::class, 'allocateStudent']);
+        Route::delete('/transport/student-allocations/{studentId}', [TransportController::class, 'deallocateStudent']);
 
         // Events & Calendar
         Route::get('/events/calendar', [EventController::class, 'calendar']);
@@ -246,6 +263,33 @@ Route::prefix('v1')->group(function () {
         // Audit Logs
         Route::get('/audit-logs/stats', [AuditLogController::class, 'stats']);
         Route::get('/audit-logs', [AuditLogController::class, 'index']);
+
+        // Parents
+        Route::get('/parents/stats', [ParentController::class, 'stats']);
+        Route::post('/parents/{id}/link-child', [ParentController::class, 'linkChild']);
+        Route::delete('/parents/{parentId}/children/{studentId}', [ParentController::class, 'unlinkChild']);
+        Route::apiResource('/parents', ParentController::class, ['only' => ['index', 'store', 'show', 'update', 'destroy']]);
+
+        // Documents
+        Route::get('/documents/stats', [DocumentController::class, 'stats']);
+        Route::get('/documents/by-student/{studentId}', [DocumentController::class, 'byStudent']);
+        Route::get('/documents/by-teacher/{teacherId}', [DocumentController::class, 'byTeacher']);
+        Route::get('/documents', [DocumentController::class, 'index']);
+        Route::post('/documents', [DocumentController::class, 'store']);
+        Route::delete('/documents/{id}', [DocumentController::class, 'destroy']);
+
+        // ID Cards
+        Route::get('/id-cards/students', [IDCardController::class, 'students']);
+        Route::get('/id-cards/students/{id}', [IDCardController::class, 'studentCard']);
+        Route::get('/id-cards/teachers', [IDCardController::class, 'teachers']);
+        Route::get('/id-cards/teachers/{id}', [IDCardController::class, 'teacherCard']);
+
+        // Communication
+        Route::get('/communication/templates', [CommunicationController::class, 'templates']);
+        Route::post('/communication/templates', [CommunicationController::class, 'storeTemplate']);
+        Route::delete('/communication/templates/{id}', [CommunicationController::class, 'destroyTemplate']);
+        Route::post('/communication/send', [CommunicationController::class, 'send']);
+        Route::get('/communication/history', [CommunicationController::class, 'history']);
 
         // Settings
         Route::get('/settings', [SettingsController::class, 'index']);

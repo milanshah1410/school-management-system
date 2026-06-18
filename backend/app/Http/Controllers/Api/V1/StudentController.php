@@ -134,4 +134,56 @@ class StudentController extends Controller
 
         return $this->success(null, 'Student deleted successfully.');
     }
+
+    public function promote(Request $request): JsonResponse
+    {
+        $request->validate([
+            'student_ids'       => 'required|array|min:1',
+            'student_ids.*'     => 'required|exists:students,id',
+            'new_class_id'      => 'required|exists:school_classes,id',
+            'new_section_id'    => 'nullable|exists:sections,id',
+            'new_academic_year_id' => 'required|exists:academic_years,id',
+        ]);
+
+        Student::whereIn('id', $request->student_ids)->update([
+            'class_id'       => $request->new_class_id,
+            'section_id'     => $request->new_section_id,
+            'academic_year_id' => $request->new_academic_year_id,
+        ]);
+
+        return $this->success(null, count($request->student_ids) . ' student(s) promoted successfully.');
+    }
+
+    public function export(Request $request): \Illuminate\Http\Response
+    {
+        $students = Student::with(['user', 'schoolClass', 'section', 'academicYear'])
+            ->when($request->class_id, fn($q, $c) => $q->where('class_id', $c))
+            ->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->when($request->academic_year_id, fn($q, $y) => $q->where('academic_year_id', $y))
+            ->get();
+
+        $headers = ['Admission No', 'Name', 'Email', 'Phone', 'Class', 'Section', 'Roll No', 'Gender', 'DOB', 'Status'];
+        $rows    = $students->map(fn($s) => [
+            $s->admission_number,
+            $s->user?->name,
+            $s->user?->email,
+            $s->user?->phone,
+            $s->schoolClass?->name,
+            $s->section?->name,
+            $s->roll_number,
+            $s->gender,
+            $s->date_of_birth,
+            $s->status,
+        ]);
+
+        $csv = implode(',', $headers) . "\n";
+        foreach ($rows as $row) {
+            $csv .= implode(',', array_map(fn($v) => '"' . str_replace('"', '""', (string) $v) . '"', $row)) . "\n";
+        }
+
+        return response($csv, 200, [
+            'Content-Type'        => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="students.csv"',
+        ]);
+    }
 }

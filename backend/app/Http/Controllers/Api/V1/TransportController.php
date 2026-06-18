@@ -146,15 +146,97 @@ class TransportController extends Controller
         return $this->success(null, 'Driver deleted.');
     }
 
+    // ── Pickup Points ─────────────────────────────────────────────────
+
+    public function pickupPoints(Request $request): JsonResponse
+    {
+        $points = PickupPoint::with('route')
+            ->when($request->route_id, fn($q, $r) => $q->where('route_id', $r))
+            ->orderBy('stop_order')
+            ->paginate($request->input('per_page', 50));
+
+        return $this->success($points);
+    }
+
+    public function storePickupPoint(Request $request): JsonResponse
+    {
+        $request->validate([
+            'route_id'    => 'required|exists:routes,id',
+            'name'        => 'required|string|max:150',
+            'stop_order'  => 'required|integer|min:1',
+        ]);
+
+        $point = PickupPoint::create($request->only(['route_id', 'name', 'stop_order', 'pickup_time', 'drop_time', 'landmark']));
+        return $this->created($point->load('route'));
+    }
+
+    public function updatePickupPoint(Request $request, int $id): JsonResponse
+    {
+        $point = PickupPoint::find($id);
+        if (! $point) return $this->notFound('Pickup point not found.');
+        $point->update($request->only(['name', 'stop_order', 'pickup_time', 'drop_time', 'landmark']));
+        return $this->success($point->fresh('route'));
+    }
+
+    public function destroyPickupPoint(int $id): JsonResponse
+    {
+        $point = PickupPoint::find($id);
+        if (! $point) return $this->notFound('Pickup point not found.');
+        $point->delete();
+        return $this->success(null, 'Pickup point deleted.');
+    }
+
+    // ── Student Allocations ───────────────────────────────────────────
+
+    public function studentAllocations(Request $request): JsonResponse
+    {
+        $allocations = StudentTransport::with(['student.user', 'route', 'vehicle', 'pickupPoint'])
+            ->when($request->route_id, fn($q, $r) => $q->where('route_id', $r))
+            ->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->latest()
+            ->paginate($request->input('per_page', 20));
+
+        return $this->success($allocations);
+    }
+
+    public function allocateStudent(Request $request): JsonResponse
+    {
+        $request->validate([
+            'student_id'      => 'required|exists:students,id',
+            'route_id'        => 'required|exists:routes,id',
+            'vehicle_id'      => 'nullable|exists:vehicles,id',
+            'pickup_point_id' => 'nullable|exists:pickup_points,id',
+        ]);
+
+        $allocation = StudentTransport::updateOrCreate(
+            ['student_id' => $request->student_id],
+            array_merge(
+                $request->only(['route_id', 'vehicle_id', 'pickup_point_id']),
+                ['status' => 'active', 'start_date' => now()->toDateString()]
+            )
+        );
+
+        return $this->success($allocation->load(['student.user', 'route', 'vehicle', 'pickupPoint']));
+    }
+
+    public function deallocateStudent(int $studentId): JsonResponse
+    {
+        $allocation = StudentTransport::where('student_id', $studentId)->where('status', 'active')->first();
+        if (! $allocation) return $this->notFound('No active allocation found.');
+        $allocation->update(['status' => 'inactive', 'end_date' => now()->toDateString()]);
+        return $this->success(null, 'Student transport allocation removed.');
+    }
+
     // ── Summary stats ────────────────────────────────────────────────
 
     public function stats(): JsonResponse
     {
         return $this->success([
-            'total_routes'   => Route::where('status', 'active')->count(),
-            'total_vehicles' => Vehicle::where('status', 'active')->count(),
-            'total_drivers'  => Driver::where('status', 'active')->count(),
+            'total_routes'          => Route::where('status', 'active')->count(),
+            'total_vehicles'        => Vehicle::where('status', 'active')->count(),
+            'total_drivers'         => Driver::where('status', 'active')->count(),
             'students_on_transport' => StudentTransport::where('status', 'active')->count(),
+            'total_pickup_points'   => PickupPoint::count(),
         ]);
     }
 }

@@ -132,4 +132,80 @@ class AttendanceController extends Controller
 
         return $this->success($attendance);
     }
+
+    public function markStaffAttendance(Request $request): JsonResponse
+    {
+        $request->validate([
+            'date'       => 'required|date',
+            'attendances' => 'required|array|min:1',
+            'attendances.*.staff_id' => 'required|exists:staff,id',
+            'attendances.*.status'   => 'required|in:present,absent,leave,half_day,late',
+            'attendances.*.check_in' => 'nullable|date_format:H:i',
+            'attendances.*.check_out'=> 'nullable|date_format:H:i',
+            'attendances.*.remarks'  => 'nullable|string|max:255',
+        ]);
+
+        $date     = $request->date;
+        $markedBy = $request->user()->id;
+
+        DB::transaction(function () use ($request, $date, $markedBy) {
+            foreach ($request->attendances as $att) {
+                StaffAttendance::updateOrCreate(
+                    ['staff_id' => $att['staff_id'], 'date' => $date],
+                    [
+                        'status'    => $att['status'],
+                        'check_in'  => $att['check_in'] ?? null,
+                        'check_out' => $att['check_out'] ?? null,
+                        'remarks'   => $att['remarks'] ?? null,
+                        'marked_by' => $markedBy,
+                    ]
+                );
+            }
+        });
+
+        return $this->success(null, 'Staff attendance marked successfully.');
+    }
+
+    public function getStaffAttendance(Request $request): JsonResponse
+    {
+        $request->validate([
+            'date' => 'required|date',
+        ]);
+
+        $attendances = StaffAttendance::with('staff.user')
+            ->where('date', $request->date)
+            ->when($request->department, fn($q, $d) => $q->whereHas('staff', fn($sq) => $sq->where('department', $d)))
+            ->get();
+
+        return $this->success($attendances);
+    }
+
+    public function staffMonthlyReport(Request $request): JsonResponse
+    {
+        $request->validate([
+            'staff_id' => 'required|exists:staff,id',
+            'month'    => 'required|integer|min:1|max:12',
+            'year'     => 'required|integer|min:2000',
+        ]);
+
+        $attendances = StaffAttendance::where('staff_id', $request->staff_id)
+            ->whereYear('date', $request->year)
+            ->whereMonth('date', $request->month)
+            ->get();
+
+        $summary = [
+            'total_days' => $attendances->count(),
+            'present'    => $attendances->where('status', 'present')->count(),
+            'absent'     => $attendances->where('status', 'absent')->count(),
+            'leave'      => $attendances->where('status', 'leave')->count(),
+            'half_day'   => $attendances->where('status', 'half_day')->count(),
+            'late'       => $attendances->where('status', 'late')->count(),
+        ];
+
+        $summary['attendance_percentage'] = $summary['total_days'] > 0
+            ? round(($summary['present'] / $summary['total_days']) * 100, 2)
+            : 0;
+
+        return $this->success(['summary' => $summary, 'records' => $attendances]);
+    }
 }

@@ -21,8 +21,13 @@ class ParentProfile extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function children()
+    public function students()
     {
-        return $this->user->students ?? collect();
+        return $this->user?->studentsAsParent() ?? Student::query()->whereNull('id');
+    }
+
+    public function getStudentsAttribute()
+    {
+        return $this->user?->studentsAsParent()->with(['user', 'schoolClass', 'section'])->get() ?? collect();
     }
 }

@@ -36,6 +36,7 @@ export const authService = {
   changePassword: (data: { current_password: string; password: string; password_confirmation: string }) =>
     api.post('/auth/change-password', data),
   updateProfile: (data: unknown) => api.put('/auth/profile', data),
+  getLoginHistory: (params?: unknown) => api.get('/auth/login-history', { params }),
 }
 
 export const dashboardService = {
@@ -75,6 +76,8 @@ export const studentService = {
   create: (data: unknown) => api.post('/students', data),
   update: (id: number | string, data: unknown) => api.put(`/students/${id}`, data),
   delete: (id: number | string) => api.delete(`/students/${id}`),
+  promote: (data: unknown) => api.post('/students/promote', data),
+  export: (params?: unknown) => api.get('/students/export', { params, responseType: 'blob' }),
 }
 
 export const teacherService = {
@@ -90,6 +93,9 @@ export const attendanceService = {
   markStudents: (data: unknown) => api.post('/attendance/students', data),
   getMonthlyReport: (params: unknown) => api.get('/attendance/students/monthly-report', { params }),
   markTeacher: (data: unknown) => api.post('/attendance/teachers', data),
+  getStaffAttendance: (params: unknown) => api.get('/attendance/staff', { params }),
+  markStaff: (data: unknown) => api.post('/attendance/staff', data),
+  getStaffMonthlyReport: (params: unknown) => api.get('/attendance/staff/monthly-report', { params }),
 }
 
 export const examinationService = {
@@ -174,6 +180,13 @@ export const transportService = {
   createDriver: (data: unknown) => api.post('/transport/drivers', data),
   updateDriver: (id: number | string, data: unknown) => api.put(`/transport/drivers/${id}`, data),
   deleteDriver: (id: number | string) => api.delete(`/transport/drivers/${id}`),
+  getPickupPoints: (params?: unknown) => api.get('/transport/pickup-points', { params }),
+  createPickupPoint: (data: unknown) => api.post('/transport/pickup-points', data),
+  updatePickupPoint: (id: number | string, data: unknown) => api.put(`/transport/pickup-points/${id}`, data),
+  deletePickupPoint: (id: number | string) => api.delete(`/transport/pickup-points/${id}`),
+  getStudentAllocations: (params?: unknown) => api.get('/transport/student-allocations', { params }),
+  allocateStudent: (data: unknown) => api.post('/transport/student-allocations', data),
+  deallocateStudent: (studentId: number | string) => api.delete(`/transport/student-allocations/${studentId}`),
 }
 
 export const eventService = {
@@ -290,6 +303,43 @@ export const notificationService = {
 export const auditLogService = {
   getStats: () => api.get('/audit-logs/stats'),
   getAll: (params?: unknown) => api.get('/audit-logs', { params }),
+}
+
+export const parentService = {
+  getAll: (params?: unknown) => api.get('/parents', { params }),
+  getById: (id: number | string) => api.get(`/parents/${id}`),
+  create: (data: unknown) => api.post('/parents', data),
+  update: (id: number | string, data: unknown) => api.put(`/parents/${id}`, data),
+  delete: (id: number | string) => api.delete(`/parents/${id}`),
+  getStats: () => api.get('/parents/stats'),
+  linkChild: (parentId: number | string, studentId: number | string) =>
+    api.post(`/parents/${parentId}/link-child`, { student_id: studentId }),
+  unlinkChild: (parentId: number | string, studentId: number | string) =>
+    api.delete(`/parents/${parentId}/children/${studentId}`),
+}
+
+export const documentService = {
+  getAll: (params?: unknown) => api.get('/documents', { params }),
+  getByStudent: (studentId: number | string) => api.get(`/documents/by-student/${studentId}`),
+  getByTeacher: (teacherId: number | string) => api.get(`/documents/by-teacher/${teacherId}`),
+  create: (data: unknown) => api.post('/documents', data),
+  delete: (id: number | string) => api.delete(`/documents/${id}`),
+  getStats: () => api.get('/documents/stats'),
+}
+
+export const idCardService = {
+  getStudents: (params?: unknown) => api.get('/id-cards/students', { params }),
+  getStudentCard: (id: number | string) => api.get(`/id-cards/students/${id}`),
+  getTeachers: (params?: unknown) => api.get('/id-cards/teachers', { params }),
+  getTeacherCard: (id: number | string) => api.get(`/id-cards/teachers/${id}`),
+}
+
+export const communicationService = {
+  getTemplates: (params?: unknown) => api.get('/communication/templates', { params }),
+  createTemplate: (data: unknown) => api.post('/communication/templates', data),
+  deleteTemplate: (id: number | string) => api.delete(`/communication/templates/${id}`),
+  send: (data: unknown) => api.post('/communication/send', data),
+  getHistory: (params?: unknown) => api.get('/communication/history', { params }),
 }
 
 export const accountingService = {

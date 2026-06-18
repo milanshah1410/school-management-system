@@ -197,6 +197,34 @@ const router = createRouter({
           component: () => import('@/modules/audit-logs/AuditLogsPage.vue'),
           meta: { title: 'Audit Logs', permission: 'audit_logs.view' },
         },
+        // Parents
+        {
+          path: 'parents',
+          name: 'Parents',
+          component: () => import('@/modules/parents/ParentPage.vue'),
+          meta: { title: 'Parents', permission: 'parents.view' },
+        },
+        // Documents
+        {
+          path: 'documents',
+          name: 'Documents',
+          component: () => import('@/modules/documents/DocumentPage.vue'),
+          meta: { title: 'Documents', permission: 'documents.view' },
+        },
+        // ID Cards
+        {
+          path: 'id-cards',
+          name: 'IDCards',
+          component: () => import('@/modules/id-cards/IDCardPage.vue'),
+          meta: { title: 'ID Cards', permission: 'id_cards.view' },
+        },
+        // Communication
+        {
+          path: 'communication',
+          name: 'Communication',
+          component: () => import('@/modules/communication/CommunicationPage.vue'),
+          meta: { title: 'Communication', permission: 'communication.view' },
+        },
         // Settings
         {
           path: 'settings',

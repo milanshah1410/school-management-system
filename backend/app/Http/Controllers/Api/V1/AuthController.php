@@ -133,6 +133,15 @@ class AuthController extends Controller
         ]);
     }
 
+    public function loginHistory(Request $request): JsonResponse
+    {
+        $history = LoginHistory::where('user_id', $request->user()->id)
+            ->latest('login_at')
+            ->paginate($request->input('per_page', 20));
+
+        return $this->success($history);
+    }
+
     public function refreshToken(Request $request): JsonResponse
     {
         $user = $request->user();
